@@ -1,6 +1,10 @@
 import { useDropzone } from "react-dropzone";
+import { CircularProgressBar } from "../ui/circular-progress-bar";
 
 export function Dropzone() {
+  const hasPendingUploads = true;
+  const uploadTotalPercentage = 45;
+
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     multiple: true,
     accept: {
@@ -20,8 +24,22 @@ export function Dropzone() {
       >
         <input type="file" {...getInputProps()} />
 
-        <span className="text-xs">Drop your files here or</span>
-        <span className="text-xs underline">click to open picker</span>
+        {hasPendingUploads ? (
+          <div className="flex flex-col gap-2.5 items-center">
+            <CircularProgressBar
+              progress={uploadTotalPercentage}
+              size={56}
+              strokeWidth={4}
+            />
+
+            <span className="text-xs">Uploading 2 files...</span>
+          </div>
+        ) : (
+          <>
+            <span className="text-xs">Drop your files here or</span>{" "}
+            <span className="text-xs underline">click to open picker</span>
+          </>
+        )}
       </div>
 
       <span className="text-xs text-zinc-500">
