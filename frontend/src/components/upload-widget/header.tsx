@@ -1,8 +1,8 @@
 import * as Collapsible from "@radix-ui/react-collapsible";
 import { Minimize2 } from "lucide-react";
 
+import { Button } from "../ui/button";
 import { Title } from "./title";
-import { Button } from "./ui/button";
 
 export function Header() {
   return (
