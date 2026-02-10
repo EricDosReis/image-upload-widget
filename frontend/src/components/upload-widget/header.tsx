@@ -1,13 +1,19 @@
+import * as Collapsible from "@radix-ui/react-collapsible";
 import { Minimize2 } from "lucide-react";
+
+import { Title } from "./title";
+import { Button } from "./ui/button";
 
 export function Header() {
   return (
-    <div className="w-full p-4 py-2 bg-white/20 border-zinc-700 border-b flex items-center justify-between">
-      <span className="text-sm font-medium">Upload Files</span>
+    <div className="w-full p-3 bg-white/20 border-zinc-700 border-b flex items-center justify-between">
+      <Title />
 
-      <button type="button">
-        <Minimize2 strokeWidth={1.5} className="size-4" />
-      </button>
+      <Collapsible.Trigger>
+        <Button size="icon" type="button">
+          <Minimize2 strokeWidth={1.5} className="size-4" />
+        </Button>
+      </Collapsible.Trigger>
     </div>
   );
 }
