@@ -7,14 +7,17 @@ import { List } from "./list";
 
 export function UploadWidget() {
   const [isOpen, toggleOpen] = useCycle(false, true);
+  const hasPendingUploads = true;
 
   return (
     <Collapsible.Root
       className="w-full max-w-90"
       onOpenChange={() => toggleOpen()}
+      asChild
     >
       <motion.div
-        className="bg-zinc-800 overflow-hidden w-90 rounded-xl shadow-shape"
+        data-progress={hasPendingUploads}
+        className="bg-zinc-800 overflow-hidden w-90 rounded-sm data-[state=open]:shadow-shape border border-transparent animate-border data-[state=closed]:rounded-3xl data-[state=closed]:data-[progress=false]:shadow-shape  data-[state=closed]:data-[progress=true]:[background:linear-gradient(45deg,#09090B,--theme(--color-zinc-900)_50%,#09090B)_padding-box,conic-gradient(from_var(--border-angle),--theme(--color-zinc-700/.48)_80%,--theme(--color-indigo-500)_86%,--theme(--color-indigo-300)_90%,--theme(--color-indigo-500)_94%,--theme(--color-zinc-600/.48))_border-box]"
         animate={isOpen ? "open" : "closed"}
         variants={{
           open: {
