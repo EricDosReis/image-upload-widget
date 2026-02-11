@@ -1,10 +1,13 @@
 import { motion } from "motion/react";
 import { useDropzone } from "react-dropzone";
 
+import { useUploads } from "../../store/uploads";
 import { CircularProgressBar } from "../ui/circular-progress-bar";
 
 export function Dropzone() {
-  const hasPendingUploads = true;
+  const { addUploads } = useUploads();
+
+  const hasPendingUploads = false;
   const uploadTotalPercentage = 45;
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -13,7 +16,7 @@ export function Dropzone() {
       "image/*": [".jpeg", ".jpg", ".png"],
     },
     onDrop(acceptedFiles) {
-      console.log(acceptedFiles);
+      addUploads(acceptedFiles);
     },
   });
 

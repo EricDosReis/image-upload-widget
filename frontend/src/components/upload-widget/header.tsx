@@ -9,7 +9,7 @@ export function Header() {
     <div className="w-full p-3 bg-white/20 border-zinc-700 border-b flex items-center justify-between">
       <Title />
 
-      <Collapsible.Trigger>
+      <Collapsible.Trigger asChild>
         <Button size="icon" type="button">
           <Minimize2 strokeWidth={1.5} className="size-4" />
         </Button>
