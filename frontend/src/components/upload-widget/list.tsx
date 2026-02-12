@@ -16,7 +16,7 @@ export function List() {
       ) : (
         <div className="flex flex-col gap-2">
           {Array.from(uploads.entries()).map(([id, upload]) => (
-            <Item key={id} upload={upload} />
+            <Item key={id} upload={upload} uploadId={id} />
           ))}
         </div>
       )}

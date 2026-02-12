@@ -4,7 +4,14 @@ type UploadFileParams = {
   file: File;
 };
 
-export async function uploadFile({ file }: UploadFileParams) {
+type UploadFileOptions = {
+  signal: AbortSignal;
+};
+
+export async function uploadFile(
+  { file }: UploadFileParams,
+  options?: UploadFileOptions,
+) {
   const formData = new FormData();
 
   formData.append("file", file);
@@ -16,6 +23,7 @@ export async function uploadFile({ file }: UploadFileParams) {
       headers: {
         "Content-Type": "multipart/form-data",
       },
+      signal: options?.signal,
     },
   );
 

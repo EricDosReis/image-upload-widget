@@ -4,11 +4,14 @@ import { uploadFile } from "../http/upload-file";
 export type Upload = {
   name: string;
   file: File;
+  status: "pending" | "success" | "canceled" | "error";
+  abortController: AbortController;
 };
 
 type UploadsState = {
   uploads: Map<string, Upload>;
   addUploads: (files: File[]) => void;
+  cancelUpload: (uploadId: string) => void;
 };
 
 export const useUploads = create<UploadsState>((set, get) => {
@@ -19,16 +22,22 @@ export const useUploads = create<UploadsState>((set, get) => {
       return;
     }
 
-    await uploadFile({ file: upload.file });
+    await uploadFile(
+      { file: upload.file },
+      { signal: upload.abortController.signal },
+    );
   }
 
   function addUploads(files: File[]) {
     files.forEach((file) => {
       const id = crypto.randomUUID();
+      const abortController = new AbortController();
 
       const upload: Upload = {
         name: file.name,
         file,
+        status: "pending",
+        abortController,
       };
 
       set((state) => {
@@ -41,8 +50,27 @@ export const useUploads = create<UploadsState>((set, get) => {
     });
   }
 
+  function cancelUpload(uploadId: string) {
+    set((state) => {
+      const newUploads = new Map(state.uploads);
+      const upload = newUploads.get(uploadId);
+
+      if (upload) {
+        upload.status = "canceled";
+        newUploads.set(uploadId, upload);
+      }
+
+      upload?.abortController.abort();
+
+      return {
+        uploads: newUploads,
+      };
+    });
+  }
+
   return {
     uploads: new Map(),
     addUploads,
+    cancelUpload,
   };
 });

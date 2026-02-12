@@ -1,15 +1,18 @@
 import * as Progress from "@radix-ui/react-progress";
 import { Download, Link2, RefreshCcw, X } from "lucide-react";
 
-import type { Upload } from "../../store/uploads";
+import { useUploads, type Upload } from "../../store/uploads";
 import { formatBytes } from "../../utils/format-bytes";
 import { Button } from "../ui/button";
 
 type ItemProps = {
   upload: Upload;
+  uploadId: string;
 };
 
-export function Item({ upload }: ItemProps) {
+export function Item({ upload, uploadId }: ItemProps) {
+  const cancelUpload = useUploads((state) => state.cancelUpload);
+
   return (
     <div className="p-3 rounded-lg flex flex-col gap-3 shadow-shape-content bg-white/2 relative overflow-hidden">
       <div className="flex flex-col gap-1">
@@ -55,7 +58,7 @@ export function Item({ upload }: ItemProps) {
           <span className="sr-only">Retry upload</span>
         </Button>
 
-        <Button size="small">
+        <Button size="small" onClick={() => cancelUpload(uploadId)}>
           <X className="size-4" strokeWidth={1.5} />
           <span className="sr-only">Cancel upload</span>
         </Button>
