@@ -1,4 +1,6 @@
+import type { CanceledError } from "axios";
 import { create } from "zustand";
+
 import { uploadFile } from "../http/upload-file";
 
 export type Upload = {
@@ -22,10 +24,30 @@ export const useUploads = create<UploadsState>((set, get) => {
       return;
     }
 
-    await uploadFile(
-      { file: upload.file },
-      { signal: upload.abortController.signal },
-    );
+    try {
+      await uploadFile(
+        { file: upload.file },
+        { signal: upload.abortController.signal },
+      );
+    } catch (error) {
+      set((state) => {
+        console.error("Error uploading file", JSON.stringify(error));
+
+        if ((error as CanceledError<Error>).name === "CanceledError") {
+          return state;
+        }
+
+        const newUploads = new Map(state.uploads);
+        const upload = newUploads.get(uploadId);
+
+        if (upload) {
+          upload.status = "error";
+          newUploads.set(uploadId, upload);
+        }
+
+        return { uploads: newUploads };
+      });
+    }
   }
 
   function addUploads(files: File[]) {

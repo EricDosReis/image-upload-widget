@@ -31,34 +31,56 @@ export function Item({ upload, uploadId }: ItemProps) {
 
           <div aria-hidden={true} className="size-1 rounded-full bg-zinc-700" />
 
-          <span>45%</span>
+          {upload.status === "pending" && <span>45%</span>}
+
+          {upload.status === "error" && (
+            <span className="text-red-400">Error</span>
+          )}
+
+          {upload.status === "success" && (
+            <span className="text-green-400">Success</span>
+          )}
+
+          {upload.status === "canceled" && (
+            <span className="text-orange-500">Canceled</span>
+          )}
         </span>
       </div>
 
-      <Progress.Root className="bg-zinc-800 rounded-full h-1 overflow-hidden">
+      <Progress.Root
+        className="bg-zinc-800 group rounded-full h-1 overflow-hidden"
+        data-status={upload.status}
+      >
         <Progress.Indicator
-          className="bg-indigo-500 h-1"
+          className="bg-indigo-500 h-1 group-data-[status='success']:bg-green-400 group-data-[status='error']:bg-red-400 group-data-[status='canceled']:bg-orange-500 transition-all"
           style={{ width: "43%" }}
         />
       </Progress.Root>
 
       <div className="absolute top-2.5 right-2.5 flex items-center gap-1">
-        <Button size="small">
+        <Button size="small" disabled={upload.status !== "success"}>
           <Download className="size-4" strokeWidth={1.5} />
           <span className="sr-only">Download compressed image</span>
         </Button>
 
-        <Button size="small">
+        <Button size="small" disabled={upload.status !== "success"}>
           <Link2 className="size-4" strokeWidth={1.5} />
           <span className="sr-only">Copy remote URL</span>
         </Button>
 
-        <Button size="small">
+        <Button
+          size="small"
+          disabled={!["error", "canceled"].includes(upload.status)}
+        >
           <RefreshCcw className="size-4" strokeWidth={1.5} />
           <span className="sr-only">Retry upload</span>
         </Button>
 
-        <Button size="small" onClick={() => cancelUpload(uploadId)}>
+        <Button
+          disabled={upload.status !== "pending"}
+          size="small"
+          onClick={() => cancelUpload(uploadId)}
+        >
           <X className="size-4" strokeWidth={1.5} />
           <span className="sr-only">Cancel upload</span>
         </Button>
