@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { uploadFile } from "../http/upload-file";
 
 export type Upload = {
   name: string;
@@ -11,6 +12,16 @@ type UploadsState = {
 };
 
 export const useUploads = create<UploadsState>((set, get) => {
+  async function processUpload(uploadId: string) {
+    const upload = get().uploads.get(uploadId);
+
+    if (!upload) {
+      return;
+    }
+
+    await uploadFile({ file: upload.file });
+  }
+
   function addUploads(files: File[]) {
     files.forEach((file) => {
       const id = crypto.randomUUID();
@@ -25,6 +36,8 @@ export const useUploads = create<UploadsState>((set, get) => {
           uploads: new Map(state.uploads).set(id, upload),
         };
       });
+
+      processUpload(id);
     });
   }
 
