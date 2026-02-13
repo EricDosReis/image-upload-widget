@@ -1,4 +1,4 @@
-import type { CanceledError } from "axios";
+import { CanceledError } from "axios";
 import { create } from "zustand";
 
 import { uploadFile } from "../http/upload-file";
@@ -7,6 +7,8 @@ export type Upload = {
   name: string;
   file: File;
   status: "pending" | "success" | "canceled" | "error";
+  originalSizeInBytes: number;
+  uploadedSizeInBytes: number;
   abortController: AbortController;
 };
 
@@ -26,17 +28,32 @@ export const useUploads = create<UploadsState>((set, get) => {
 
     try {
       await uploadFile(
-        { file: upload.file },
+        {
+          file: upload.file,
+          onProgress: (uploadedSizeInBytes) => {
+            set((state) => {
+              const newUploads = new Map(state.uploads);
+              const upload = newUploads.get(uploadId);
+
+              if (upload) {
+                upload.uploadedSizeInBytes = uploadedSizeInBytes;
+                newUploads.set(uploadId, upload);
+              }
+
+              return { uploads: newUploads };
+            });
+          },
+        },
         { signal: upload.abortController.signal },
       );
     } catch (error) {
+      console.error("Error uploading file", error);
+
+      if (error instanceof CanceledError) {
+        return;
+      }
+
       set((state) => {
-        console.error("Error uploading file", JSON.stringify(error));
-
-        if ((error as CanceledError<Error>).name === "CanceledError") {
-          return state;
-        }
-
         const newUploads = new Map(state.uploads);
         const upload = newUploads.get(uploadId);
 
@@ -59,6 +76,8 @@ export const useUploads = create<UploadsState>((set, get) => {
         name: file.name,
         file,
         status: "pending",
+        originalSizeInBytes: file.size,
+        uploadedSizeInBytes: 0,
         abortController,
       };
 

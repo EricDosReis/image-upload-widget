@@ -13,6 +13,11 @@ type ItemProps = {
 export function Item({ upload, uploadId }: ItemProps) {
   const cancelUpload = useUploads((state) => state.cancelUpload);
 
+  const progress = Math.min(
+    Math.round((upload.uploadedSizeInBytes * 100) / upload.originalSizeInBytes),
+    100,
+  );
+
   return (
     <div className="p-3 rounded-lg flex flex-col gap-3 shadow-shape-content bg-white/2 relative overflow-hidden">
       <div className="flex flex-col gap-1">
@@ -21,7 +26,9 @@ export function Item({ upload, uploadId }: ItemProps) {
         </span>
 
         <span className="text-xs text-zinc-400 flex gap-1.5 items-center">
-          <span className="line-through">{formatBytes(upload.file.size)}</span>
+          <span className="line-through">
+            {formatBytes(upload.originalSizeInBytes)}
+          </span>
 
           <div aria-hidden={true} className="size-1 rounded-full bg-zinc-700" />
 
@@ -31,7 +38,7 @@ export function Item({ upload, uploadId }: ItemProps) {
 
           <div aria-hidden={true} className="size-1 rounded-full bg-zinc-700" />
 
-          {upload.status === "pending" && <span>45%</span>}
+          {upload.status === "pending" && <span>{Math.round(progress)}%</span>}
 
           {upload.status === "error" && (
             <span className="text-red-400">Error</span>
@@ -48,12 +55,13 @@ export function Item({ upload, uploadId }: ItemProps) {
       </div>
 
       <Progress.Root
+        value={progress}
         className="bg-zinc-800 group rounded-full h-1 overflow-hidden"
         data-status={upload.status}
       >
         <Progress.Indicator
           className="bg-indigo-500 h-1 group-data-[status='success']:bg-green-400 group-data-[status='error']:bg-red-400 group-data-[status='canceled']:bg-orange-500 transition-all"
-          style={{ width: "43%" }}
+          style={{ width: `${progress}%` }}
         />
       </Progress.Root>
 

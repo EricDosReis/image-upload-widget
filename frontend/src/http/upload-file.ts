@@ -2,6 +2,7 @@ import axios from "axios";
 
 type UploadFileParams = {
   file: File;
+  onProgress: (uploadedSizeInBytes: number) => void;
 };
 
 type UploadFileOptions = {
@@ -9,7 +10,7 @@ type UploadFileOptions = {
 };
 
 export async function uploadFile(
-  { file }: UploadFileParams,
+  { file, onProgress }: UploadFileParams,
   options?: UploadFileOptions,
 ) {
   const formData = new FormData();
@@ -24,6 +25,9 @@ export async function uploadFile(
         "Content-Type": "multipart/form-data",
       },
       signal: options?.signal,
+      onUploadProgress: (progressEvent) => {
+        onProgress(progressEvent.loaded);
+      },
     },
   );
 
