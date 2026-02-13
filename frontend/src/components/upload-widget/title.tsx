@@ -1,8 +1,9 @@
 import { UploadCloud } from "lucide-react";
 
+import { usePendingUploadsStatus } from "../../store/uploads";
+
 export function Title() {
-  const hasPendingUploads = true;
-  const uploadTotalPercentage = 45;
+  const { globalProgress, hasPendingUploads } = usePendingUploadsStatus();
 
   return (
     <div className="flex items-center gap-1.5 text-sm font-medium">
@@ -12,7 +13,7 @@ export function Title() {
         <span className="flex items-baseline gap-1">
           Uploading
           <span className="text-xs text-zinc-400 tabular-nums">
-            {uploadTotalPercentage}%
+            {globalProgress}%
           </span>
         </span>
       ) : (

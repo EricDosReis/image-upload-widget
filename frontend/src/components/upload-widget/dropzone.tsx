@@ -1,14 +1,13 @@
 import { motion } from "motion/react";
 import { useDropzone } from "react-dropzone";
 
-import { useUploads } from "../../store/uploads";
+import { usePendingUploadsStatus, useUploads } from "../../store/uploads";
 import { CircularProgressBar } from "../ui/circular-progress-bar";
 
 export function Dropzone() {
-  const { addUploads } = useUploads();
-
-  const hasPendingUploads = false;
-  const uploadTotalPercentage = 45;
+  const addUploads = useUploads((store) => store.addUploads);
+  const uploadsSize = useUploads((store) => store.uploads.size);
+  const { globalProgress, hasPendingUploads } = usePendingUploadsStatus();
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     multiple: true,
@@ -37,12 +36,12 @@ export function Dropzone() {
         {hasPendingUploads ? (
           <div className="flex flex-col gap-2.5 items-center">
             <CircularProgressBar
-              progress={uploadTotalPercentage}
+              progress={globalProgress}
               size={56}
               strokeWidth={4}
             />
 
-            <span className="text-xs">Uploading 2 files...</span>
+            <span className="text-xs">Uploading {uploadsSize} files...</span>
           </div>
         ) : (
           <>

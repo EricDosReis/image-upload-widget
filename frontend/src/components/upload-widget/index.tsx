@@ -1,13 +1,14 @@
 import * as Collapsible from "@radix-ui/react-collapsible";
 import { motion, useCycle } from "motion/react";
 
+import { usePendingUploadsStatus } from "../../store/uploads";
 import { Dropzone } from "./dropzone";
 import { Header } from "./header";
 import { List } from "./list";
 
 export function UploadWidget() {
   const [isOpen, toggleOpen] = useCycle(false, true);
-  const hasPendingUploads = true;
+  const { hasPendingUploads } = usePendingUploadsStatus();
 
   return (
     <Collapsible.Root

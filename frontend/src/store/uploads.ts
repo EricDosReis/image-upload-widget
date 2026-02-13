@@ -1,6 +1,7 @@
 import { CanceledError } from "axios";
 import { create } from "zustand";
 
+import { useShallow } from "zustand/shallow";
 import { uploadFile } from "../http/upload-file";
 
 export type Upload = {
@@ -115,3 +116,39 @@ export const useUploads = create<UploadsState>((set, get) => {
     cancelUpload,
   };
 });
+
+export const usePendingUploadsStatus = () => {
+  return useUploads(
+    useShallow((state) => {
+      const hasPendingUploads = Array.from(state.uploads.values()).some(
+        (upload) => upload.status === "pending",
+      );
+
+      if (!hasPendingUploads) {
+        return { hasPendingUploads, globalProgress: 100 };
+      }
+
+      const { total, uploaded } = Array.from(state.uploads.values())
+        .filter((upload) => upload.status !== "canceled")
+        .reduce(
+          (acc, item) => {
+            acc.total += item.originalSizeInBytes;
+            acc.uploaded += item.uploadedSizeInBytes;
+
+            return acc;
+          },
+          { total: 0, uploaded: 0 },
+        );
+
+      const globalProgress = Math.min(
+        Math.round((uploaded * 100) / total),
+        100,
+      );
+
+      return {
+        hasPendingUploads,
+        globalProgress,
+      };
+    }),
+  );
+};
