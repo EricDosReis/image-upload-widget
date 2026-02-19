@@ -3,13 +3,16 @@ import { create } from "zustand";
 
 import { useShallow } from "zustand/shallow";
 import { uploadFile } from "../http/upload-file";
+import { compressImage } from "../utils/compress-image";
 
 export type Upload = {
   name: string;
   file: File;
   status: "pending" | "success" | "canceled" | "error";
   originalSizeInBytes: number;
+  compressedSizeInBytes?: number;
   uploadedSizeInBytes: number;
+  remoteUrl?: string;
   abortController: AbortController;
 };
 
@@ -28,9 +31,28 @@ export const useUploads = create<UploadsState>((set, get) => {
     }
 
     try {
-      await uploadFile(
+      const compressedImage = await compressImage({
+        file: upload.file,
+        maxWidth: 1000,
+        maxHeight: 1000,
+        quality: 0.8,
+      });
+
+      set((state) => {
+        const newUploads = new Map(state.uploads);
+        const upload = newUploads.get(uploadId);
+
+        if (upload) {
+          upload.compressedSizeInBytes = compressedImage.size;
+          newUploads.set(uploadId, upload);
+        }
+
+        return { uploads: newUploads };
+      });
+
+      const { url } = await uploadFile(
         {
-          file: upload.file,
+          file: compressedImage,
           onProgress: (uploadedSizeInBytes) => {
             set((state) => {
               const newUploads = new Map(state.uploads);
@@ -47,6 +69,20 @@ export const useUploads = create<UploadsState>((set, get) => {
         },
         { signal: upload.abortController.signal },
       );
+
+      set((state) => {
+        const newUploads = new Map(state.uploads);
+        const upload = newUploads.get(uploadId);
+
+        if (upload) {
+          upload.status = "success";
+          upload.remoteUrl = url;
+
+          newUploads.set(uploadId, upload);
+        }
+
+        return { uploads: newUploads };
+      });
     } catch (error) {
       console.error("Error uploading file", error);
 
@@ -132,8 +168,10 @@ export const usePendingUploadsStatus = () => {
         .filter((upload) => upload.status !== "canceled")
         .reduce(
           (acc, item) => {
-            acc.total += item.originalSizeInBytes;
-            acc.uploaded += item.uploadedSizeInBytes;
+            if (item.compressedSizeInBytes) {
+              acc.total += item.compressedSizeInBytes;
+              acc.uploaded += item.uploadedSizeInBytes;
+            }
 
             return acc;
           },

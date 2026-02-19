@@ -14,7 +14,11 @@ export function Item({ upload, uploadId }: ItemProps) {
   const cancelUpload = useUploads((state) => state.cancelUpload);
 
   const progress = Math.min(
-    Math.round((upload.uploadedSizeInBytes * 100) / upload.originalSizeInBytes),
+    upload.compressedSizeInBytes
+      ? Math.round(
+          (upload.uploadedSizeInBytes * 100) / upload.compressedSizeInBytes,
+        )
+      : 0,
     100,
   );
 
@@ -33,7 +37,19 @@ export function Item({ upload, uploadId }: ItemProps) {
           <div aria-hidden={true} className="size-1 rounded-full bg-zinc-700" />
 
           <span>
-            300KB <span className="text-green-400 ml-1">-94%</span>
+            {upload.compressedSizeInBytes &&
+              formatBytes(upload.compressedSizeInBytes)}{" "}
+            {upload.compressedSizeInBytes && (
+              <span className="text-green-400 ml-1">
+                -
+                {Math.round(
+                  ((upload.originalSizeInBytes - upload.compressedSizeInBytes) *
+                    100) /
+                    upload.originalSizeInBytes,
+                )}
+                %
+              </span>
+            )}
           </span>
 
           <div aria-hidden={true} className="size-1 rounded-full bg-zinc-700" />
@@ -66,12 +82,29 @@ export function Item({ upload, uploadId }: ItemProps) {
       </Progress.Root>
 
       <div className="absolute top-2.5 right-2.5 flex items-center gap-1">
-        <Button size="small" disabled={upload.status !== "success"}>
-          <Download className="size-4" strokeWidth={1.5} />
-          <span className="sr-only">Download compressed image</span>
+        <Button
+          size="small"
+          aria-disabled={upload.status !== "success"}
+          asChild
+        >
+          <a
+            href={upload.remoteUrl}
+            download
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Download className="size-4" strokeWidth={1.5} />
+            <span className="sr-only">Download compressed image</span>
+          </a>
         </Button>
 
-        <Button size="small" disabled={upload.status !== "success"}>
+        <Button
+          size="small"
+          disabled={!upload.remoteUrl}
+          onClick={() =>
+            upload.remoteUrl && navigator.clipboard.writeText(upload.remoteUrl)
+          }
+        >
           <Link2 className="size-4" strokeWidth={1.5} />
           <span className="sr-only">Copy remote URL</span>
         </Button>
