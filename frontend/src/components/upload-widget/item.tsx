@@ -12,6 +12,7 @@ type ItemProps = {
 
 export function Item({ upload, uploadId }: ItemProps) {
   const cancelUpload = useUploads((state) => state.cancelUpload);
+  const retryUpload = useUploads((state) => state.retryUpload);
 
   const progress = Math.min(
     upload.compressedSizeInBytes
@@ -112,6 +113,7 @@ export function Item({ upload, uploadId }: ItemProps) {
         <Button
           size="small"
           disabled={!["error", "canceled"].includes(upload.status)}
+          onClick={() => retryUpload(uploadId)}
         >
           <RefreshCcw className="size-4" strokeWidth={1.5} />
           <span className="sr-only">Retry upload</span>

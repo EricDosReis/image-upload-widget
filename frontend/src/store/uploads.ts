@@ -19,6 +19,7 @@ export type Upload = {
 type UploadsState = {
   uploads: Map<string, Upload>;
   addUploads: (files: File[]) => void;
+  retryUpload: (uploadId: string) => void;
   cancelUpload: (uploadId: string) => void;
 };
 
@@ -128,6 +129,25 @@ export const useUploads = create<UploadsState>((set, get) => {
     });
   }
 
+  function retryUpload(uploadId: string) {
+    set((state) => {
+      const newUploads = new Map(state.uploads);
+      const upload = newUploads.get(uploadId);
+
+      if (upload) {
+        upload.status = "pending";
+        upload.uploadedSizeInBytes = 0;
+        upload.abortController = new AbortController();
+
+        newUploads.set(uploadId, upload);
+      }
+
+      return { uploads: newUploads };
+    });
+
+    processUpload(uploadId);
+  }
+
   function cancelUpload(uploadId: string) {
     set((state) => {
       const newUploads = new Map(state.uploads);
@@ -149,6 +169,7 @@ export const useUploads = create<UploadsState>((set, get) => {
   return {
     uploads: new Map(),
     addUploads,
+    retryUpload,
     cancelUpload,
   };
 });
