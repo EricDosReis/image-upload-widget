@@ -2,6 +2,7 @@ import * as Progress from "@radix-ui/react-progress";
 import { Download, Link2, RefreshCcw, X } from "lucide-react";
 
 import { useUploads, type Upload } from "../../store/uploads";
+import { downloadUrl } from "../../utils/download-url";
 import { formatBytes } from "../../utils/format-bytes";
 import { Button } from "../ui/button";
 
@@ -86,17 +87,14 @@ export function Item({ upload, uploadId }: ItemProps) {
         <Button
           size="small"
           aria-disabled={upload.status !== "success"}
-          asChild
+          onClick={() => {
+            if (upload.remoteUrl) {
+              downloadUrl(upload.remoteUrl);
+            }
+          }}
         >
-          <a
-            href={upload.remoteUrl}
-            download
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Download className="size-4" strokeWidth={1.5} />
-            <span className="sr-only">Download compressed image</span>
-          </a>
+          <Download className="size-4" strokeWidth={1.5} />
+          <span className="sr-only">Download compressed image</span>
         </Button>
 
         <Button
